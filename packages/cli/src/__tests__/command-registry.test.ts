@@ -37,7 +37,7 @@ import { parseArgs } from "../parse-args.js";
 
 /** Commands that required `--tab` in the pre-registry `TAB_REQUIRED_COMMANDS`. */
 const EXPECTED_TAB_REQUIRED = [
-  "snap", "screenshot", "pdf", "get", "download", "clipboard",
+  "snap", "screenshot", "pdf", "get", "find", "download", "clipboard",
   "click", "dblclick", "drag", "mouse", "hover", "fill", "type",
   "check", "uncheck", "select", "upload",
   "press", "scroll", "resize", "emulate", "back", "forward", "reload", "close",
@@ -53,10 +53,10 @@ const EXPECTED_TAB_OPTIONAL = [
   "open", "batch", "tab", "auth", "trace", "record", "site",
 ] as const;
 
-/** All 51 user-facing CLI commands (matches command-help.test.ts). */
+/** All 52 user-facing CLI commands (matches command-help.test.ts). */
 const EXPECTED_COMMAND_NAMES = [
   "open", "batch", "goto", "snap", "click", "dblclick", "drag", "mouse",
-  "hover", "fill", "type", "get",
+  "hover", "fill", "type", "get", "find",
   "screenshot", "pdf", "press", "scroll", "resize", "emulate", "back", "forward",
   "reload", "close",
   "check", "uncheck", "select", "upload", "download", "clipboard", "eval",
@@ -69,7 +69,7 @@ const EXPECTED_COMMAND_NAMES = [
 describe("command registry coverage", () => {
   it("registers every user-facing CLI command with help metadata", () => {
     assert.deepEqual([...COMMAND_NAMES].sort(), [...EXPECTED_COMMAND_NAMES].sort());
-    assert.equal(COMMAND_NAMES.length, 51);
+    assert.equal(COMMAND_NAMES.length, 52);
 
     for (const name of COMMAND_NAMES) {
       const entry = COMMAND_REGISTRY[name];
@@ -135,7 +135,7 @@ describe("tab semantics equivalence", () => {
   it("marks exactly the historical required-tab commands (plus #288 mouse and #289 emulation commands)", () => {
     const required = COMMAND_NAMES.filter((n) => COMMAND_REGISTRY[n].tab === "required");
     assert.deepEqual([...required].sort(), [...EXPECTED_TAB_REQUIRED].sort());
-    assert.equal(required.length, 33);
+    assert.equal(required.length, 34);
 
     for (const name of EXPECTED_TAB_REQUIRED) {
       assert.equal(isTabRequired(name), true, `${name} should require --tab`);
@@ -195,7 +195,7 @@ describe("jq scope and raw passthrough", () => {
 
 describe("global flag table", () => {
   it("declares every parser token with a unique canonical field mapping", () => {
-    // 57 value tokens + 36 boolean tokens (historical parse-args tables;
+    // 58 value tokens + 37 boolean tokens (historical parse-args tables;
     // #288 added the --button value flag, #287 added --target/--dir/--ref
     // value flags and the --global boolean flag; #289 added
     // --scale/--device/--color-scheme/--reduced-motion/--media value flags
@@ -203,11 +203,12 @@ describe("global flag table", () => {
     // --load/--fn for the standalone wait command (--url already existed);
     // #294 added screenshot --format/--quality and PDF paper/margin/
     // page-range value flags plus --landscape/--print-background/
-    // --header-footer/--prefer-css-page-size boolean flags).
-    assert.equal(FLAG_SPECS.filter((f) => f.kind !== "boolean").length, 57);
-    assert.equal(FLAG_SPECS.filter((f) => f.kind === "boolean").length, 36);
-    assert.equal(Object.keys(VALUE_FLAGS).length, 57);
-    assert.equal(Object.keys(BOOLEAN_FLAGS).length, 36);
+    // --header-footer/--prefer-css-page-size boolean flags; #298 added
+    // --name value and --exact boolean for `find`).
+    assert.equal(FLAG_SPECS.filter((f) => f.kind !== "boolean").length, 58);
+    assert.equal(FLAG_SPECS.filter((f) => f.kind === "boolean").length, 37);
+    assert.equal(Object.keys(VALUE_FLAGS).length, 58);
+    assert.equal(Object.keys(BOOLEAN_FLAGS).length, 37);
 
     for (const spec of FLAG_SPECS) {
       assert.ok(spec.name.startsWith("--") || spec.name.startsWith("-"), "flag needs dashes");
